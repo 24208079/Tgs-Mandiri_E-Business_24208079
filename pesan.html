@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keranjang & Pemesanan | Koperasi Sekolah</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="index.html">Koperasi Sekolah<small>Pemesanan online (prototipe)</small></a>
+ <nav aria-label="Navigasi utama">
+  <a href="index.html" >Katalog</a>
+  <a href="pesan.html" aria-current="page">Keranjang <span class="badge" id="badge">0</span></a>
+ </nav>
+</div></header>
+<main class="wrap">
+ <section class="intro"><h1>Keranjang dan pemesanan</h1><p>Periksa pesanan, isi data pengambilan, lalu kirim pesanan.</p></section>
+ <div id="hasil"></div>
+ <div class="order">
+  <section class="panel" aria-labelledby="h1"><h2 id="h1" style="margin-top:0">Pesanan Anda</h2><div id="items"></div><div class="total"><span>Total</span><span id="total">Rp0</span></div></section>
+  <form class="panel" id="form" novalidate>
+   <h2 style="margin-top:0">Data pengambilan</h2>
+   <label for="nama">Nama panggilan atau inisial</label>
+   <input id="nama" autocomplete="off" placeholder="mis. Andi K.">
+   <p class="err" id="e-nama"></p>
+   <p class="hint">Jangan isi nomor telepon, alamat, atau data pribadi lain.</p>
+   <label for="kelas">Kelas</label>
+   <select id="kelas"><option value="">Pilih kelas</option><option>X-1</option><option>X-2</option><option>XI-1</option><option>XI-2</option><option>XII-1</option><option>XII-2</option></select>
+   <p class="err" id="e-kelas"></p>
+   <label for="waktu">Waktu ambil</label>
+   <select id="waktu"><option value="">Pilih waktu</option><option>Istirahat pertama</option><option>Istirahat kedua</option><option>Pulang sekolah</option></select>
+   <p class="err" id="e-waktu"></p>
+   <label for="cat">Catatan (opsional)</label>
+   <input id="cat" maxlength="80">
+   <div class="row"><button class="btn" type="submit">Kirim pesanan</button></div>
+  </form>
+ </div>
+</main>
+<footer><div class="wrap">Prototipe tugas E-Business System. Data produk, harga, dan pengguna adalah simulasi.</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+const items=document.getElementById("items"),hasil=document.getElementById("hasil");
+function draw(){
+ const c=getCart(),ids=Object.keys(c);let t=0;
+ items.innerHTML=ids.length?ids.map(id=>{const p=findProduk(id),q=c[id];t+=p.harga*q;return `<div class="item"><span aria-hidden="true" style="font-size:1.6rem">${p.ikon}</span><div class="nm">${p.nama}<small>${rupiah(p.harga)} × ${q} = ${rupiah(p.harga*q)}</small></div><div class="qty"><button data-a="-" data-id="${id}" aria-label="Kurangi ${p.nama}">−</button><span>${q}</span><button data-a="+" data-id="${id}" aria-label="Tambah ${p.nama}">+</button></div><button class="link" data-a="x" data-id="${id}">Hapus</button></div>`}).join(""):'<p class="hint">Keranjang masih kosong. <a href="index.html">Pilih barang di katalog</a>.</p>';
+ document.getElementById("total").textContent=rupiah(t);return t;
+}
+items.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-a]");if(!b)return;
+ const c=getCart(),id=b.dataset.id,p=findProduk(id);
+ if(b.dataset.a==="+"){if(c[id]>=p.stok)return toast("Jumlah melebihi stok ("+p.stok+").");c[id]++}
+ else if(b.dataset.a==="-"){c[id]--;if(c[id]<=0)delete c[id]}
+ else delete c[id];
+ setCart(c);draw();
+});
+const f=document.getElementById("form");
+const rules={nama:v=>v.trim().length<3?"Nama minimal 3 karakter.":/[0-9@]/.test(v)?"Nama tidak boleh berisi angka atau @. Jangan masukkan nomor telepon.":"",kelas:v=>v?"":"Pilih kelas Anda.",waktu:v=>v?"":"Pilih waktu pengambilan."};
+function cek(k){const el=document.getElementById(k),m=rules[k](el.value);document.getElementById("e-"+k).textContent=m;el.classList.toggle("bad",!!m);return !m}
+Object.keys(rules).forEach(k=>document.getElementById(k).addEventListener("blur",()=>cek(k)));
+f.addEventListener("submit",e=>{
+ e.preventDefault();hasil.innerHTML="";
+ if(!Object.keys(getCart()).length){hasil.innerHTML='<div class="alert bad" role="alert">Keranjang kosong. Tambahkan barang dari katalog sebelum memesan.</div>';return}
+ const ok=Object.keys(rules).map(cek).every(Boolean);
+ if(!ok){hasil.innerHTML='<div class="alert bad" role="alert">Data belum lengkap. Perbaiki isian yang ditandai merah.</div>';document.querySelector(".bad").focus();return}
+ const total=draw(),kode="KOP-"+Math.random().toString(36).slice(2,7).toUpperCase();
+ hasil.innerHTML=`<div class="alert ok" role="status"><strong>Pesanan terkirim.</strong> Kode pesanan <strong>${kode}</strong>. Ambil di koperasi pada ${waktu.value.toLowerCase()} (kelas ${kelas.value}), bayar tunai ${rupiah(total)}.</div>`;
+ setCart({});f.reset();draw();window.scrollTo({top:0,behavior:"smooth"});
+});
+draw();
+</script>
+</body></html>

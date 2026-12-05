@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detail Produk | Koperasi Sekolah</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="index.html">Koperasi Sekolah<small>Pemesanan online (prototipe)</small></a>
+ <nav aria-label="Navigasi utama">
+  <a href="index.html" >Katalog</a>
+  <a href="pesan.html" >Keranjang <span class="badge" id="badge">0</span></a>
+ </nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">Prototipe tugas E-Business System. Data produk, harga, dan pengguna adalah simulasi.</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+const p=findProduk(new URLSearchParams(location.search).get("id")),m=document.getElementById("main");
+if(!p){m.innerHTML='<div class="intro"><div class="alert bad">Produk tidak ditemukan.</div><a class="btn" href="index.html">Kembali ke katalog</a></div>';}
+else{
+ document.title=p.nama+" | Koperasi Sekolah";let n=1;
+ m.innerHTML=`<p class="hint" style="margin-top:16px"><a href="index.html">Katalog</a> / ${p.kat}</p><section class="detail"><div class="thumb" aria-hidden="true">${p.ikon}</div><div><h1>${p.nama}</h1><p class="price" style="font-size:1.4rem;margin:0">${rupiah(p.harga)}</p><p>${p.desk}</p><p class="hint">${p.stok?"Stok tersedia: "+p.stok:"Stok kosong"}</p><div class="row"><div class="qty"><button id="min" aria-label="Kurangi jumlah">−</button><span id="n" aria-live="polite">1</span><button id="plus" aria-label="Tambah jumlah">+</button></div><span id="sub" class="price"></span></div><div class="row"><button class="btn" id="add" ${p.stok?"":"disabled"}>Tambah ke keranjang</button><a class="btn alt" href="pesan.html">Lihat keranjang</a></div></div></section>`;
+ const set=v=>{n=Math.min(Math.max(1,v),Math.max(p.stok,1));document.getElementById("n").textContent=n;document.getElementById("sub").textContent="Subtotal "+rupiah(n*p.harga)};
+ set(1);
+ document.getElementById("min").onclick=()=>set(n-1);
+ document.getElementById("plus").onclick=()=>n>=p.stok?toast("Jumlah maksimal sesuai stok ("+p.stok+")."):set(n+1);
+ document.getElementById("add").onclick=()=>addToCart(p.id,n);
+}
+</script>
+</body></html>
