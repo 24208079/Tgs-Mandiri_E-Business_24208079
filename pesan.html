@@ -31,6 +31,9 @@
    <label for="waktu">Waktu ambil</label>
    <select id="waktu"><option value="">Pilih waktu</option><option>Istirahat pertama</option><option>Istirahat kedua</option><option>Pulang sekolah</option></select>
    <p class="err" id="e-waktu"></p>
+   <label for="bayar">Metode pembayaran</label>
+   <select id="bayar"><option value="">Pilih metode</option><option>Tunai</option><option>QRIS (simulasi)</option></select>
+   <p class="err" id="e-bayar"></p>
    <label for="cat">Catatan (opsional)</label>
    <input id="cat" maxlength="80">
    <div class="row"><button class="btn" type="submit">Kirim pesanan</button></div>
@@ -57,7 +60,7 @@ items.addEventListener("click",e=>{
  setCart(c);draw();
 });
 const f=document.getElementById("form");
-const rules={nama:v=>v.trim().length<3?"Nama minimal 3 karakter.":/[0-9@]/.test(v)?"Nama tidak boleh berisi angka atau @. Jangan masukkan nomor telepon.":"",kelas:v=>v?"":"Pilih kelas Anda.",waktu:v=>v?"":"Pilih waktu pengambilan."};
+const rules={nama:v=>v.trim().length<3?"Nama minimal 3 karakter.":/[0-9@]/.test(v)?"Nama tidak boleh berisi angka atau @. Jangan masukkan nomor telepon.":"",kelas:v=>v?"":"Pilih kelas Anda.",waktu:v=>v?"":"Pilih waktu pengambilan.",bayar:v=>v?"":"Pilih metode pembayaran."};
 function cek(k){const el=document.getElementById(k),m=rules[k](el.value);document.getElementById("e-"+k).textContent=m;el.classList.toggle("bad",!!m);return !m}
 Object.keys(rules).forEach(k=>document.getElementById(k).addEventListener("blur",()=>cek(k)));
 f.addEventListener("submit",e=>{
@@ -66,7 +69,7 @@ f.addEventListener("submit",e=>{
  const ok=Object.keys(rules).map(cek).every(Boolean);
  if(!ok){hasil.innerHTML='<div class="alert bad" role="alert">Data belum lengkap. Perbaiki isian yang ditandai merah.</div>';document.querySelector(".bad").focus();return}
  const total=draw(),kode="KOP-"+Math.random().toString(36).slice(2,7).toUpperCase();
- hasil.innerHTML=`<div class="alert ok" role="status"><strong>Pesanan terkirim.</strong> Kode pesanan <strong>${kode}</strong>. Ambil di koperasi pada ${waktu.value.toLowerCase()} (kelas ${kelas.value}), bayar tunai ${rupiah(total)}.</div>`;
+ hasil.innerHTML=`<div class="alert ok" role="status"><strong>Pesanan terkirim.</strong> Kode pesanan <strong>${kode}</strong>. Ambil di koperasi pada ${waktu.value.toLowerCase()} (kelas ${kelas.value}), total ${rupiah(total)}, pembayaran ${bayar.value}${bayar.value.startsWith('QRIS')?' (status: menunggu pembayaran, simulasi)':' di koperasi'}.</div>`;
  setCart({});f.reset();draw();window.scrollTo({top:0,behavior:"smooth"});
 });
 draw();
