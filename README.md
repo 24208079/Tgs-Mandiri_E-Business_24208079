@@ -5,8 +5,8 @@ Program Studi Pendidikan Teknologi Informasi dan Komunikasi
 
 | | |
 |---|---|
-| Nama / NIM | [isi nama] / [isi NIM] |
-| Sekolah PPL | [isi nama sekolah] |
+| Nama / NIM | Yemima Milka Dalita / 24208079 |
+| Sekolah PPL | SMKS Kristen 1 Tomohon |
 | Demo online | https://24208079.github.io/Tgs-Mandiri-E-Business_24208079/ |
 | Video demonstrasi | [isi tautan video] |
 
