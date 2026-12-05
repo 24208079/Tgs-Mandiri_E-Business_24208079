@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalog | Koperasi Sekolah</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="index.html">Koperasi Sekolah<small>Pemesanan online (prototipe)</small></a>
+ <nav aria-label="Navigasi utama">
+  <a href="index.html" aria-current="page">Katalog</a>
+  <a href="pesan.html" >Keranjang <span class="badge" id="badge">0</span></a>
+ </nav>
+</div></header>
+<main class="wrap">
+ <section class="intro">
+  <h1>Pesan dari koperasi, ambil saat istirahat</h1>
+  <p>Pilih alat tulis dan perlengkapan sekolah, masukkan ke keranjang, lalu ambil di koperasi.</p>
+ </section>
+ <div class="tools">
+  <input id="q" type="search" placeholder="Cari barang, mis. buku" aria-label="Cari barang">
+  <select id="kat" aria-label="Filter kategori"><option value="">Semua kategori</option></select>
+ </div>
+ <p class="hint" id="jml"></p>
+ <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+<footer><div class="wrap">Prototipe tugas E-Business System. Data produk, harga, dan pengguna adalah simulasi.</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+const grid=document.getElementById("grid"),q=document.getElementById("q"),kat=document.getElementById("kat");
+[...new Set(PRODUK.map(p=>p.kat))].forEach(k=>kat.add(new Option(k,k)));
+function render(){
+  const s=q.value.trim().toLowerCase();
+  const list=PRODUK.filter(p=>(!kat.value||p.kat===kat.value)&&p.nama.toLowerCase().includes(s));
+  document.getElementById("jml").textContent=list.length+" barang ditampilkan";
+  grid.innerHTML=list.length?list.map(p=>`<article class="card"><div class="thumb" aria-hidden="true">${p.ikon}</div><div class="body"><span class="cat">${p.kat}</span><h3><a href="produk.html?id=${p.id}">${p.nama}</a></h3><span class="price">${rupiah(p.harga)}</span><span class="cat">${p.stok?"Stok "+p.stok:"Stok kosong"}</span><div class="act"><a class="btn alt" href="produk.html?id=${p.id}">Detail</a><button class="btn" data-id="${p.id}" ${p.stok?"":"disabled"}>Tambah</button></div></div></article>`).join(""):`<p class="empty">Barang "${q.value}" tidak ditemukan. Coba kata kunci lain atau pilih Semua kategori.</p>`;
+}
+q.addEventListener("input",render);kat.addEventListener("change",render);
+grid.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)addToCart(b.dataset.id)});
+render();
+</script>
+</body></html>
